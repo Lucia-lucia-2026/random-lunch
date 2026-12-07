@@ -270,11 +270,11 @@
     <div class="row" style="margin-bottom:6px;">
       <div class="field">
         <label>회차 이름</label>
-        <input type="text" id="roundLabel" placeholder="예: 7월 1차" style="width:150px;">
+        <input type="text" id="roundLabel" placeholder="예: 2027년 1분기" title="자동으로 채워지며, 직접 고쳐 쓸 수 있어요" style="width:150px;">
       </div>
       <div class="field">
-        <label>식사 예정일</label>
-        <input type="date" id="roundDate">
+        <label>다음 타운홀 일자</label>
+        <input type="date" id="roundDate" title="이 날짜 전까지가 식사 기간으로 공지돼요">
       </div>
       <div class="field">
         <label>그룹 수</label>
@@ -643,7 +643,9 @@ function renderAll(){
 
   if(!document.getElementById('roundLabel').value){
     const now = new Date();
-    document.getElementById('roundLabel').value = `${now.getMonth()+1}월 ${history.length%2===0?'1':'2'}차`;
+    // 타운홀에서 발표한 뒤 다음 분기 타운홀 전까지 식사하므로, 식사가 주로 이뤄지는 '다음 달'이 속한 분기로 이름을 붙인다 (예: 12월 발표 → 2027년 1분기). 칸에서 직접 고쳐 쓸 수 있다.
+    const mealMonth = new Date(now.getFullYear(), now.getMonth()+1, 1);
+    document.getElementById('roundLabel').value = `${mealMonth.getFullYear()}년 ${Math.floor(mealMonth.getMonth()/3)+1}분기`;
   }
 }
 
@@ -1324,10 +1326,10 @@ function buildAnnouncement(){
     return `${d.getMonth()+1}월 ${d.getDate()}일`;
   })() : '';
 
-  let txt = `🥗 ${label} 시에스타런치 | 이번 달 내 새로운 동료를 만나보세요!\n`;
+  let txt = `🥗 ${label} 시에스타런치 | 이번 분기 새로운 동료를 만나보세요!\n`;
   txt += `${'─'.repeat(36)}\n\n`;
   txt += `재택 기반으로 일하다 보면 우리 팀 말고는 얼굴 보기가 쉽지 않죠.\n`;
-  txt += `그래서 준비했어요. 매달 랜덤으로 팀을 섞어서, 평소엔 슬랙으로만 보던 동료와\n`;
+  txt += `그래서 준비했어요. 분기마다 랜덤으로 팀을 섞어서, 평소엔 슬랙으로만 보던 동료와\n`;
   txt += `밥 한 끼 나누는 시간 — 시에스타런치 🍽️\n\n`;
   txt += `📋 이번 조 편성\n\n`;
   currentGroups.forEach((g,idx)=>{
@@ -1335,7 +1337,7 @@ function buildAnnouncement(){
     txt += `${labels[idx]||('그룹'+(idx+1))}: ${members}\n`;
   });
   txt += `\n📌 안내사항\n`;
-  txt += `${dateStr ? `• 식사 기간 : ${dateStr} 전후로 자유롭게 조율해주세요\n` : '• 일정은 조원끼리 자유롭게 맞춰주세요\n'}`;
+  txt += `${dateStr ? `• 식사 기간 : 오늘 타운홀 이후 ~ 다음 분기 타운홀(${dateStr}) 전까지 조원끼리 자유롭게 일정을 맞춰주세요\n` : '• 식사 기간 : 오늘 타운홀 이후 ~ 다음 분기 타운홀 전까지 조원끼리 자유롭게 일정을 맞춰주세요\n'}`;
   txt += `• 시간 : 최대 2시간 (점심 시간 내)\n`;
   txt += `• 출근 : 해당일은 오피스 근무 필수예요 🏢\n`;
   txt += `• 식대 : 1인 최대 20,000원\n`;
@@ -1362,7 +1364,7 @@ function generateImage(){
   const HEADER_H = 160;   // 배지+제목+구분선
   const INFO_H   = 120;   // 정보카드 4개
   const PRIN_H   = 52;    // 조편성원칙 배너 (여백 포함)
-  const GTITLE_H = 36;    // "이번 달 조 편성" 타이틀
+  const GTITLE_H = 36;    // "이번 분기 조 편성" 타이틀
   const GROUP_H  = 54;    // 그룹 카드 하나 높이
   const GROUP_GAP = 10;
   const FOOTER_H = 90;
@@ -1423,7 +1425,7 @@ function generateImage(){
   const infoW = (W - PAD * 2 - 12 * 3) / 4;
   const infos = [
     { icon:'👥', label:'대상', value:`전 팀원 ${roster.length}명`, sub:'팀 명단 기준' },
-    { icon:'📅', label:'빈도', value:'월 1회', sub:'최대 2시간' },
+    { icon:'📅', label:'빈도', value:'분기 1회', sub:'최대 2시간' },
     { icon:'💰', label:'식대', value:'1인 2만원', sub:'상한 지원' },
     { icon:'🏢', label:'출근', value:'오피스 필수', sub:'해당일 사무실 근무' },
   ];
@@ -1451,11 +1453,11 @@ function generateImage(){
   // ── 그룹 섹션 타이틀
   const gtitleY = pinY + PRIN_H;
   ctx.fillStyle = '#1A2233'; ctx.font = 'bold 14px sans-serif';
-  ctx.fillText('🎉 이번 달 조 편성', PAD, gtitleY);
+  ctx.fillText('🎉 이번 분기 조 편성', PAD, gtitleY);
   if(dateStr){
     ctx.fillStyle = '#2D7CD2'; ctx.font = '12px sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(`식사 기간: ${dateStr} 전후`, W - PAD, gtitleY);
+    ctx.fillText(`식사 기간: ~ ${dateStr} 다음 타운홀 전까지`, W - PAD, gtitleY);
     ctx.textAlign = 'left';
   }
 
@@ -1543,7 +1545,7 @@ function renderHistory(){
       <div class="history-head" onclick="toggleHistory(${ri})">
         <div>
           <div class="ht">${round.label}</div>
-          <div class="hs">${round.date||'일정 미정'} · ${round.groups.length}개 그룹</div>
+          <div class="hs">${round.date ? ('~ '+round.date+' 타운홀 전까지') : '일정 미정'} · ${round.groups.length}개 그룹</div>
         </div>
         <div class="row" style="gap:6px;">
           <button class="ghost danger" onclick="event.stopPropagation();deleteRound(${realIdx})">삭제</button>
