@@ -195,7 +195,14 @@
       "role": "Amd&CX",
       "mbti": "",
       "hire": "2026-12-01"
+    },
+    {
+      "name": "최도영",
+      "team": "Product",
+      "role": "Engineer",
+      "mbti": "",
+      "hire": "2027-01-04"
     }
   ],
-  "baseDate": "2026-12-07"
+  "baseDate": "2026-12-10"
 }
